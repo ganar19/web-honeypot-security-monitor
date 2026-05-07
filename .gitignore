@@ -1,0 +1,26 @@
+# python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+env/
+
+# project
+*.db
+*.sqlite
+*.sqlite3
+honeypot.db
+logs/*.log
+.env
+
+# editors / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# screenshots placeholders
+screenshots/*.png
+screenshots/*.jpg
+!screenshots/README.md
