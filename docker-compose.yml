@@ -1,0 +1,27 @@
+# docker-compose for the honeypot.
+#
+# IMPORTANT: by default the port is bound to 127.0.0.1 only. Do NOT change
+# this to "5000:5000" unless you know exactly what you are doing — the
+# whole point of running this in a VM is that it stays inside the lab.
+
+services:
+  honeypot:
+    build: .
+    container_name: cygnus-honeypot
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:5000:5000"
+    environment:
+      # uncomment / fill these in your .env to enable optional features
+      # - ENABLE_GEOIP=1
+      # - DASHBOARD_USER=soc
+      # - DASHBOARD_PASS=changeme
+      # - TELEGRAM_TOKEN=...
+      # - TELEGRAM_CHAT_ID=...
+      - HONEYPOT_DB=sqlite:////data/honeypot.db
+    volumes:
+      - honeypot-data:/data
+      - ./logs:/app/logs
+
+volumes:
+  honeypot-data:

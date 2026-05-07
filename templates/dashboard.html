@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cygnus SOC — Honeypot Monitor</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="icon"
+        href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><polygon points='16,2 30,10 30,22 16,30 2,22 2,10' fill='%2300e5b4'/></svg>">
+  <!-- Chart.js from CDN. I know I should self-host for an air-gapped demo,
+       but for the local VM this is good enough. -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js"></script>
+</head>
+<body class="soc">
+
+  <header class="soc-header">
+    <div class="brand small">
+      <svg class="logo" width="34" height="34" viewBox="0 0 32 32" aria-hidden="true">
+        <polygon points="16,2 30,10 30,22 16,30 2,22 2,10"
+                 fill="none" stroke="#00e5b4" stroke-width="2"/>
+        <polygon points="16,8 24,12 24,20 16,24 8,20 8,12"
+                 fill="#00e5b4" opacity="0.15"/>
+      </svg>
+      <div class="brand-text">
+        <span class="brand-name">CYGNUS</span>
+        <span class="brand-sub">SOC · Honeypot Monitor</span>
+      </div>
+    </div>
+
+    <div class="status">
+      <span class="dot" id="live-dot"></span>
+      <span id="live-label">LIVE</span>
+      <span class="muted">·</span>
+      <span class="muted" id="now">--:--:--</span>
+    </div>
+  </header>
+
+  <!-- top KPIs -->
+  <section class="stats">
+    <div class="card stat">
+      <h3>Total attacks</h3>
+      <span class="big" id="stat-total">0</span>
+      <span class="trend" id="stat-total-sub">all time</span>
+    </div>
+    <div class="card stat">
+      <h3>Unique IPs</h3>
+      <span class="big" id="stat-ips">0</span>
+      <span class="trend">distinct attackers</span>
+    </div>
+    <div class="card stat danger">
+      <h3>SQL injection</h3>
+      <span class="big" id="stat-sqli">0</span>
+      <span class="trend">payloads detected</span>
+    </div>
+    <div class="card stat warn">
+      <h3>Brute force</h3>
+      <span class="big" id="stat-brute">0</span>
+      <span class="trend">credential bursts</span>
+    </div>
+  </section>
+
+  <!-- charts row -->
+  <section class="grid">
+    <div class="card">
+      <div class="card-head">
+        <h3>Attacks by category</h3>
+        <span class="muted small" id="chart-types-meta"></span>
+      </div>
+      <canvas id="chart-types" height="160"></canvas>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h3>Last 24 hours</h3>
+        <span class="muted small">hourly volume</span>
+      </div>
+      <canvas id="chart-timeline" height="160"></canvas>
+    </div>
+  </section>
+
+  <!-- top IPs + filters -->
+  <section class="grid grid-2-1">
+    <div class="card">
+      <div class="card-head">
+        <h3>Recent attacks</h3>
+        <div class="filters">
+          <input id="f-ip" type="search" placeholder="filter by IP…" />
+          <select id="f-type">
+            <option value="">all types</option>
+            <option value="SQL_INJECTION">SQL_INJECTION</option>
+            <option value="BRUTE_FORCE">BRUTE_FORCE</option>
+            <option value="DIRECTORY_TRAVERSAL">DIRECTORY_TRAVERSAL</option>
+            <option value="SENSITIVE_PATH">SENSITIVE_PATH</option>
+            <option value="SCANNER">SCANNER</option>
+            <option value="LOGIN_ATTEMPT">LOGIN_ATTEMPT</option>
+            <option value="ADMIN_SCAN">ADMIN_SCAN</option>
+          </select>
+          <button class="btn ghost" id="btn-refresh" type="button">refresh</button>
+          <button class="btn ghost" id="btn-pause" type="button">pause</button>
+          <a class="btn ghost" href="/api/export.csv">export CSV</a>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table id="recent">
+          <thead>
+            <tr>
+              <th>Time</th>
+              <th>Type</th>
+              <th>IP</th>
+              <th>Path</th>
+              <th>User</th>
+              <th>Pass</th>
+              <th>Agent</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td colspan="7" class="muted center">waiting for data…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h3>Top attacker IPs</h3>
+        <span class="muted small">top 10</span>
+      </div>
+      <table id="top-ips">
+        <thead>
+          <tr><th>IP</th><th>Country</th><th>Hits</th></tr>
+        </thead>
+        <tbody>
+          <tr><td colspan="3" class="muted center">no data yet</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer class="soc-footer">
+    <span>Cygnus SOC — Honeypot Monitor</span>
+    <span class="muted">educational project · isolated lab use only</span>
+  </footer>
+
+  <script src="{{ url_for('static', filename='dashboard.js') }}"></script>
+</body>
+</html>
