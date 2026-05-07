@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cygnus Networks — Admin Console</title>
+  <meta name="description" content="Cygnus Networks Internal Admin Console">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <!-- tiny inline SVG favicon — saves a request -->
+  <link rel="icon"
+        href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><polygon points='16,2 30,10 30,22 16,30 2,22 2,10' fill='%2300e5b4'/></svg>">
+</head>
+<body class="login-page">
+
+  <!-- subtle hex/grid backdrop, drawn purely in CSS -->
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-glow" aria-hidden="true"></div>
+
+  <main class="login-card" role="main">
+    <header class="brand">
+      <svg class="logo" width="44" height="44" viewBox="0 0 32 32" aria-hidden="true">
+        <polygon points="16,2 30,10 30,22 16,30 2,22 2,10"
+                 fill="none" stroke="#00e5b4" stroke-width="2"/>
+        <polygon points="16,8 24,12 24,20 16,24 8,20 8,12"
+                 fill="#00e5b4" opacity="0.15"/>
+        <text x="16" y="20" text-anchor="middle"
+              font-family="JetBrains Mono, monospace" font-size="10"
+              font-weight="700" fill="#00e5b4">CN</text>
+      </svg>
+      <div class="brand-text">
+        <span class="brand-name">CYGNUS</span>
+        <span class="brand-sub">Networks · Admin Console</span>
+      </div>
+    </header>
+
+    <h1>Sign in to your account</h1>
+    <p class="subtle">
+      Use your corporate credentials. SSO is temporarily unavailable —
+      please use your direct account password.
+    </p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, msg in messages %}
+        <div class="alert alert-{{ category }}" role="alert">{{ msg }}</div>
+      {% endfor %}
+    {% endwith %}
+
+    <form method="post" action="{{ url_for('fake_login') }}" autocomplete="off" novalidate>
+      <label class="field">
+        <span>Username</span>
+        <input type="text" name="username" required autofocus
+               placeholder="e.g. j.smith" maxlength="128">
+      </label>
+
+      <label class="field">
+        <span>Password</span>
+        <input type="password" name="password" required
+               placeholder="••••••••" maxlength="256">
+      </label>
+
+      <div class="row">
+        <label class="check">
+          <input type="checkbox" name="remember">
+          <span>Remember this device</span>
+        </label>
+        <a href="#" class="link">Forgot password?</a>
+      </div>
+
+      <button class="btn btn-primary" type="submit">Sign in</button>
+
+      <p class="hint">
+        Access is restricted to authorized employees. All login attempts
+        are recorded.
+      </p>
+    </form>
+
+    <footer class="login-footer">
+      <p>© 2024 Cygnus Networks Ltd. — Internal use only.</p>
+      <p class="muted">
+        Need help? Contact
+        <a href="mailto:it-helpdesk@cygnus-net.local">it-helpdesk@cygnus-net.local</a>
+      </p>
+    </footer>
+  </main>
+
+</body>
+</html>
